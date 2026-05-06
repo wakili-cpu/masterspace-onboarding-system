@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("EMPLOYEE")
+  department String?
+  startDate DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Task {
+  id        Int      @id @default(autoincrement())
+  title     String
+  description String?
+  type      String   @default("SIMPLE")
+  order     Int      @default(0)
+  dueDate   DateTime?
+  attachment String?
+  attachmentPath String?
+  createdAt DateTime @default(now())
+}
+
+model Assessment {
+  id         Int      @id @default(autoincrement())
+  taskId     Int
+  type       String   @default("QUIZ")
+  questions  String?
+  passingScore Int    @default(70)
+  timeLimit  Int?     @default(30)
+  createdAt  DateTime @default(now())
+}
+
+model Assignment {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  taskId     Int
+  status     String   @default("NOT_STARTED")
+  dueDate    DateTime?
+  completedAt DateTime?
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, taskId])
+}
+
+model Submission {
+  id         Int      @id @default(autoincrement())
+  assignmentId Int
+  assessmentId Int
+  answer     String   @db.Text
+  score      Int?
+  feedback   String?
+  submittedAt DateTime @default(now())
+  reviewedAt DateTime?
+  reviewedBy Int?
+}
